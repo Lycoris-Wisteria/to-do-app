@@ -25,4 +25,4 @@ npm run test:e2e       # E2E (Playwright)
 Không push thẳng lên `main`. Mỗi thay đổi: tạo nhánh → push → mở pull request → CI xanh → merge → Vercel tự deploy.
 
 
-Test RULESET
+Test hoạt động RULESET 
