@@ -44,3 +44,7 @@ export function loadTasks() {
 export function saveTasks(tasks) {
   localStorage.setItem('todos', JSON.stringify(tasks))
 }
+
+export function clearCompleted(tasks) {
+  return tasks.filter((t) => !t.done)
+}
