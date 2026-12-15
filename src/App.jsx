@@ -1,0 +1,98 @@
+import { useEffect, useState } from 'react'
+import {
+  createTask,
+  toggleTask,
+  removeTask,
+  filterTasks,
+  countRemaining,
+  loadTasks,
+  saveTasks,
+} from './lib/todo'
+
+const FILTERS = [
+  { key: 'all', label: 'Tất cả' },
+  { key: 'active', label: 'Chưa xong' },
+  { key: 'done', label: 'Đã xong' },
+]
+
+export default function App() {
+  const [tasks, setTasks] = useState(() => loadTasks())
+  const [title, setTitle] = useState('')
+  const [error, setError] = useState('')
+  const [filter, setFilter] = useState('all')
+
+  useEffect(() => {
+    saveTasks(tasks)
+  }, [tasks])
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    try {
+      const task = createTask(title)
+      setTasks((prev) => [...prev, task])
+      setTitle('')
+      setError('')
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  const visible = filterTasks(tasks, filter)
+
+  return (
+    <main className="app">
+      <h1>Việc cần làm</h1>
+
+      <form onSubmit={handleSubmit} className="add-form">
+        <label htmlFor="task-title">Tên công việc</label>
+        <input
+          id="task-title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
+        <button type="submit">Thêm</button>
+      </form>
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
+
+      <div className="filters">
+        {FILTERS.map((f) => (
+          <button
+            key={f.key}
+            type="button"
+            aria-pressed={filter === f.key}
+            onClick={() => setFilter(f.key)}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
+      <ul className="list">
+        {visible.map((t) => (
+          <li key={t.id}>
+            <label>
+              <input
+                type="checkbox"
+                checked={t.done}
+                onChange={() => setTasks((prev) => toggleTask(prev, t.id))}
+              />
+              <span className={t.done ? 'done' : ''}>{t.title}</span>
+            </label>
+            <button
+              type="button"
+              onClick={() => setTasks((prev) => removeTask(prev, t.id))}
+            >
+              Xóa
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <p className="count">Còn {countRemaining(tasks)} việc</p>
+    </main>
+  )
+}

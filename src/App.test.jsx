@@ -1,0 +1,61 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { it, expect, beforeEach } from 'vitest'
+import App from './App'
+
+beforeEach(() => localStorage.clear())
+
+async function addTask(user, name) {
+  await user.type(screen.getByLabelText('Tên công việc'), name)
+  await user.click(screen.getByRole('button', { name: 'Thêm' }))
+}
+
+it('thêm việc mới và cập nhật bộ đếm', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  await addTask(user, 'Mua sữa')
+  expect(screen.getByText('Mua sữa')).toBeInTheDocument()
+  expect(screen.getByText('Còn 1 việc')).toBeInTheDocument()
+})
+
+it('hiện thông báo lỗi khi tên rỗng và không thêm việc', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  await user.click(screen.getByRole('button', { name: 'Thêm' }))
+  expect(screen.getByRole('alert')).toBeInTheDocument()
+  expect(screen.getByText('Còn 0 việc')).toBeInTheDocument()
+})
+
+it('hiện thông báo lỗi khi tên dài hơn 100 ký tự', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  await addTask(user, 'a'.repeat(101))
+  expect(screen.getByRole('alert')).toHaveTextContent('100')
+  expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
+})
+
+it('đánh dấu hoàn thành thì bộ đếm giảm và lọc hoạt động', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  await addTask(user, 'Việc A')
+  await addTask(user, 'Việc B')
+  await user.click(screen.getByRole('checkbox', { name: 'Việc A' }))
+  expect(screen.getByText('Còn 1 việc')).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Đã xong' }))
+  expect(screen.getByText('Việc A')).toBeInTheDocument()
+  expect(screen.queryByText('Việc B')).not.toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Chưa xong' }))
+  expect(screen.getByText('Việc B')).toBeInTheDocument()
+  expect(screen.queryByText('Việc A')).not.toBeInTheDocument()
+})
+
+it('xóa việc khỏi danh sách', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  await addTask(user, 'Việc cần xóa')
+  await user.click(screen.getByRole('button', { name: 'Xóa' }))
+  expect(screen.queryByText('Việc cần xóa')).not.toBeInTheDocument()
+  expect(screen.getByText('Còn 0 việc')).toBeInTheDocument()
+})

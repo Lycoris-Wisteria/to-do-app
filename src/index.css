@@ -1,0 +1,25 @@
+body {
+  font-family: system-ui, sans-serif;
+  background: #f5f6f8;
+  margin: 0;
+  color: #1f2430;
+}
+.app {
+  max-width: 520px;
+  margin: 40px auto;
+  background: #fff;
+  padding: 24px;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+h1 { margin-top: 0; }
+.add-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.add-form input { flex: 1; min-width: 160px; padding: 8px; }
+button { padding: 8px 12px; cursor: pointer; }
+.error { color: #b00020; margin: 8px 0 0; }
+.filters { display: flex; gap: 8px; margin: 16px 0; }
+.filters button[aria-pressed='true'] { background: #1f2430; color: #fff; }
+.list { list-style: none; padding: 0; margin: 0; }
+.list li { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; }
+.done { text-decoration: line-through; color: #888; }
+.count { color: #555; }
