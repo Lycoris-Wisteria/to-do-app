@@ -5,6 +5,7 @@ import {
   removeTask,
   filterTasks,
   countRemaining,
+  clearCompleted,
   loadTasks,
   saveTasks,
 } from './lib/todo'
@@ -93,6 +94,15 @@ export default function App() {
       </ul>
 
       <p className="count">Còn {countRemaining(tasks)} việc</p>
+
+      {tasks.some((t) => t.done) && (
+        <button
+          type="button"
+          onClick={() => setTasks((prev) => clearCompleted(prev))}
+        >
+          Dọn việc hoàn thành
+        </button>
+      )}
     </main>
   )
 }
