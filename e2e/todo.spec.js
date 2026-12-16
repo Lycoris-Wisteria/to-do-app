@@ -30,3 +30,29 @@ test('tên rỗng hiện thông báo lỗi', async ({ page }) => {
   await page.getByRole('button', { name: 'Thêm' }).click()
   await expect(page.getByRole('alert')).toBeVisible()
 })
+
+test('dọn việc hoàn thành', async ({ page }) => {
+  await page.goto('/')
+  for (const name of ['Việc A', 'Việc B']) {
+    await page.getByLabel('Tên công việc').fill(name)
+    await page.getByRole('button', { name: 'Thêm' }).click()
+  }
+  await page.getByRole('checkbox', { name: 'Việc A' }).check()
+  await page.getByRole('button', { name: 'Dọn việc hoàn thành' }).click()
+  await expect(page.getByText('Việc A')).toHaveCount(0)
+  await expect(page.getByText('Việc B')).toBeVisible()
+  await expect(page.getByText('Còn 1 việc')).toBeVisible()
+})
+
+test('sắp xếp mới nhất / cũ nhất', async ({ page }) => {
+  await page.goto('/')
+  for (const name of ['Việc A', 'Việc B']) {
+    await page.getByLabel('Tên công việc').fill(name)
+    await page.getByRole('button', { name: 'Thêm' }).click()
+  }
+  const first = page.getByRole('checkbox').first()
+  await expect(first).toHaveAccessibleName('Việc B')
+
+  await page.getByLabel('Sắp xếp').selectOption('oldest')
+  await expect(first).toHaveAccessibleName('Việc A')
+})

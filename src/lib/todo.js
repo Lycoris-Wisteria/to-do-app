@@ -10,10 +10,12 @@ export function createTask(title) {
   if (clean.length > MAX_TITLE_LENGTH) {
     throw new Error(`Tên công việc tối đa ${MAX_TITLE_LENGTH} ký tự`)
   }
+  const now = Date.now()
   return {
-    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    id: `${now}-${Math.random().toString(36).slice(2, 8)}`,
     title: clean,
     done: false,
+    createdAt: now,
   }
 }
 
@@ -32,8 +34,26 @@ export function filterTasks(tasks, filter) {
   return tasks
 }
 
+// order: 'newest' | 'oldest'. Việc cũ chưa có createdAt coi như tạo sớm nhất.
+// Hai việc cùng mili-giây thì giữ thứ tự thêm vào (để kết quả luôn ổn định).
+export function sortTasks(tasks, order = 'newest') {
+  const sign = order === 'oldest' ? 1 : -1
+  return tasks
+    .map((task, index) => ({ task, index }))
+    .sort(
+      (a, b) =>
+        sign * ((a.task.createdAt ?? 0) - (b.task.createdAt ?? 0)) ||
+        sign * (a.index - b.index),
+    )
+    .map(({ task }) => task)
+}
+
 export function countRemaining(tasks) {
   return tasks.filter((t) => !t.done).length
+}
+
+export function clearCompleted(tasks) {
+  return tasks.filter((t) => !t.done)
 }
 
 // Phần 1: viết đơn giản nhất, chưa xử lý lỗi (Phần mở rộng A sẽ dùng chỗ này).
@@ -43,8 +63,4 @@ export function loadTasks() {
 
 export function saveTasks(tasks) {
   localStorage.setItem('todos', JSON.stringify(tasks))
-}
-
-export function clearCompleted(tasks) {
-  return tasks.filter((t) => !t.done)
 }

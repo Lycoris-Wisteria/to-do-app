@@ -4,6 +4,7 @@ import {
   toggleTask,
   removeTask,
   filterTasks,
+  sortTasks,
   countRemaining,
   clearCompleted,
   loadTasks,
@@ -21,6 +22,7 @@ export default function App() {
   const [title, setTitle] = useState('')
   const [error, setError] = useState('')
   const [filter, setFilter] = useState('all')
+  const [order, setOrder] = useState('newest')
 
   useEffect(() => {
     saveTasks(tasks)
@@ -38,7 +40,7 @@ export default function App() {
     }
   }
 
-  const visible = filterTasks(tasks, filter)
+  const visible = sortTasks(filterTasks(tasks, filter), order)
 
   return (
     <main className="app">
@@ -70,6 +72,17 @@ export default function App() {
             {f.label}
           </button>
         ))}
+        <span className="sort">
+          <label htmlFor="sort-order">Sắp xếp</label>
+          <select
+            id="sort-order"
+            value={order}
+            onChange={(e) => setOrder(e.target.value)}
+          >
+            <option value="newest">Mới nhất</option>
+            <option value="oldest">Cũ nhất</option>
+          </select>
+        </span>
       </div>
 
       <ul className="list">
