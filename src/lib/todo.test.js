@@ -7,6 +7,7 @@ import {
   countRemaining,
   clearCompleted,
   sortTasks,
+  searchTasks,
   loadTasks,
   saveTasks,
 } from './todo'
@@ -140,6 +141,39 @@ describe('sortTasks', () => {
 
   it('createTask ghi lại createdAt', () => {
     expect(typeof createTask('Việc mới').createdAt).toBe('number')
+  })
+})
+
+describe('searchTasks', () => {
+  const tasks = [
+    { id: '1', title: 'Mua sữa', done: false },
+    { id: '2', title: 'Nộp báo cáo', done: false },
+    { id: '3', title: 'Đi học', done: true },
+  ]
+  const ids = (list) => list.map((t) => t.id)
+
+  it('từ khóa rỗng hoặc chỉ khoảng trắng thì trả về tất cả', () => {
+    expect(searchTasks(tasks, '')).toHaveLength(3)
+    expect(searchTasks(tasks, '   ')).toHaveLength(3)
+    expect(searchTasks(tasks, undefined)).toHaveLength(3)
+  })
+
+  it('tìm theo một phần của tên, không phân biệt hoa thường', () => {
+    expect(ids(searchTasks(tasks, 'MUA'))).toEqual(['1'])
+  })
+
+  it('gõ không dấu vẫn tìm được tên có dấu', () => {
+    expect(ids(searchTasks(tasks, 'mua sua'))).toEqual(['1'])
+    expect(ids(searchTasks(tasks, 'bao cao'))).toEqual(['2'])
+  })
+
+  it('xử lý chữ đ', () => {
+    expect(ids(searchTasks(tasks, 'di hoc'))).toEqual(['3'])
+  })
+
+  it('không có kết quả thì trả về mảng rỗng và không sửa mảng gốc', () => {
+    expect(searchTasks(tasks, 'xyz')).toEqual([])
+    expect(tasks).toHaveLength(3)
   })
 })
 

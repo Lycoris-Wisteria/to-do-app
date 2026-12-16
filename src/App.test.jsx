@@ -92,3 +92,23 @@ it('sắp xếp: mặc định mới nhất trước, đổi sang cũ nhất th�
   await user.selectOptions(screen.getByLabelText('Sắp xếp'), 'oldest')
   expect(names()).toEqual(['Việc A', 'Việc B'])
 })
+
+it('tìm công việc: lọc theo từ khóa không dấu và báo khi không có kết quả', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  await addTask(user, 'Mua sữa')
+  await addTask(user, 'Nộp báo cáo')
+
+  await user.type(screen.getByLabelText('Tìm công việc'), 'mua sua')
+  expect(screen.getByText('Mua sữa')).toBeInTheDocument()
+  expect(screen.queryByText('Nộp báo cáo')).not.toBeInTheDocument()
+
+  await user.clear(screen.getByLabelText('Tìm công việc'))
+  await user.type(screen.getByLabelText('Tìm công việc'), 'xyz')
+  expect(screen.getByText('Không tìm thấy công việc nào')).toBeInTheDocument()
+
+  await user.clear(screen.getByLabelText('Tìm công việc'))
+  expect(screen.getByText('Nộp báo cáo')).toBeInTheDocument()
+  // Bộ đếm vẫn tính trên toàn bộ danh sách, không phụ thuộc ô tìm kiếm
+  expect(screen.getByText('Còn 2 việc')).toBeInTheDocument()
+})
