@@ -5,6 +5,8 @@ import {
   removeTask,
   filterTasks,
   countRemaining,
+  clearCompleted,
+  sortTasks,
   loadTasks,
   saveTasks,
 } from './todo'
@@ -75,6 +77,69 @@ describe('filterTasks / countRemaining', () => {
   it('đếm số việc chưa xong', () => {
     expect(countRemaining(tasks)).toBe(2)
     expect(countRemaining([])).toBe(0)
+  })
+})
+
+describe('clearCompleted', () => {
+  const tasks = [
+    { id: '1', title: 'A', done: false },
+    { id: '2', title: 'B', done: true },
+    { id: '3', title: 'C', done: true },
+  ]
+
+  it('chỉ giữ lại các việc chưa xong', () => {
+    expect(clearCompleted(tasks)).toEqual([tasks[0]])
+  })
+
+  it('không có việc nào xong thì giữ nguyên', () => {
+    expect(clearCompleted([tasks[0]])).toEqual([tasks[0]])
+  })
+
+  it('danh sách rỗng trả về rỗng và không sửa mảng gốc', () => {
+    expect(clearCompleted([])).toEqual([])
+    clearCompleted(tasks)
+    expect(tasks).toHaveLength(3)
+  })
+})
+
+describe('sortTasks', () => {
+  const tasks = [
+    { id: '1', title: 'A', done: false, createdAt: 100 },
+    { id: '2', title: 'B', done: false, createdAt: 300 },
+    { id: '3', title: 'C', done: false, createdAt: 200 },
+  ]
+  const ids = (list) => list.map((t) => t.id)
+
+  it('mới nhất xếp trước (mặc định)', () => {
+    expect(ids(sortTasks(tasks))).toEqual(['2', '3', '1'])
+  })
+
+  it('cũ nhất xếp trước', () => {
+    expect(ids(sortTasks(tasks, 'oldest'))).toEqual(['1', '3', '2'])
+  })
+
+  it('không sửa mảng gốc', () => {
+    sortTasks(tasks)
+    expect(ids(tasks)).toEqual(['1', '2', '3'])
+  })
+
+  it('việc cũ chưa có createdAt coi như cũ nhất', () => {
+    const old = { id: '0', title: 'Cũ', done: false }
+    expect(ids(sortTasks([old, ...tasks], 'oldest'))[0]).toBe('0')
+    expect(ids(sortTasks([old, ...tasks]))[3]).toBe('0')
+  })
+
+  it('cùng thời điểm thì việc thêm sau xếp trước khi chọn mới nhất', () => {
+    const same = [
+      { id: 'x', title: 'X', done: false, createdAt: 5 },
+      { id: 'y', title: 'Y', done: false, createdAt: 5 },
+    ]
+    expect(ids(sortTasks(same, 'newest'))).toEqual(['y', 'x'])
+    expect(ids(sortTasks(same, 'oldest'))).toEqual(['x', 'y'])
+  })
+
+  it('createTask ghi lại createdAt', () => {
+    expect(typeof createTask('Việc mới').createdAt).toBe('number')
   })
 })
 

@@ -59,3 +59,36 @@ it('xóa việc khỏi danh sách', async () => {
   expect(screen.queryByText('Việc cần xóa')).not.toBeInTheDocument()
   expect(screen.getByText('Còn 0 việc')).toBeInTheDocument()
 })
+
+it('dọn việc hoàn thành: chỉ xóa việc đã xong, nút biến mất sau khi dọn', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  await addTask(user, 'Việc A')
+  await addTask(user, 'Việc B')
+  expect(
+    screen.queryByRole('button', { name: 'Dọn việc hoàn thành' }),
+  ).not.toBeInTheDocument()
+
+  await user.click(screen.getByRole('checkbox', { name: 'Việc A' }))
+  await user.click(screen.getByRole('button', { name: 'Dọn việc hoàn thành' }))
+
+  expect(screen.queryByText('Việc A')).not.toBeInTheDocument()
+  expect(screen.getByText('Việc B')).toBeInTheDocument()
+  expect(screen.getByText('Còn 1 việc')).toBeInTheDocument()
+  expect(
+    screen.queryByRole('button', { name: 'Dọn việc hoàn thành' }),
+  ).not.toBeInTheDocument()
+})
+
+it('sắp xếp: mặc định mới nhất trước, đổi sang cũ nhất thì đảo lại', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  await addTask(user, 'Việc A')
+  await addTask(user, 'Việc B')
+  const names = () =>
+    screen.getAllByRole('checkbox').map((c) => c.closest('label').textContent)
+
+  expect(names()).toEqual(['Việc B', 'Việc A'])
+  await user.selectOptions(screen.getByLabelText('Sắp xếp'), 'oldest')
+  expect(names()).toEqual(['Việc A', 'Việc B'])
+})
