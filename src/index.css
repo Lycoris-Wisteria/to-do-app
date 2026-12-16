@@ -17,6 +17,9 @@ h1 { margin-top: 0; }
 .add-form input { flex: 1; min-width: 160px; padding: 8px; }
 button { padding: 8px 12px; cursor: pointer; }
 .error { color: #b00020; margin: 8px 0 0; }
+.search { display: flex; gap: 8px; align-items: center; margin-top: 16px; }
+.search input { flex: 1; padding: 8px; }
+.empty { color: #777; font-style: italic; }
 .filters { display: flex; gap: 8px; margin: 16px 0; }
 .filters button[aria-pressed='true'] { background: #1f2430; color: #fff; }
 .sort { margin-left: auto; display: flex; gap: 6px; align-items: center; }

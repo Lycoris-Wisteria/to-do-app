@@ -56,3 +56,17 @@ test('sắp xếp mới nhất / cũ nhất', async ({ page }) => {
   await page.getByLabel('Sắp xếp').selectOption('oldest')
   await expect(first).toHaveAccessibleName('Việc A')
 })
+
+test('tìm công việc theo tên không dấu', async ({ page }) => {
+  await page.goto('/')
+  for (const name of ['Mua sữa', 'Nộp báo cáo']) {
+    await page.getByLabel('Tên công việc').fill(name)
+    await page.getByRole('button', { name: 'Thêm' }).click()
+  }
+  await page.getByLabel('Tìm công việc').fill('bao cao')
+  await expect(page.getByText('Nộp báo cáo')).toBeVisible()
+  await expect(page.getByText('Mua sữa')).toHaveCount(0)
+
+  await page.getByLabel('Tìm công việc').fill('xyz')
+  await expect(page.getByText('Không tìm thấy công việc nào')).toBeVisible()
+})

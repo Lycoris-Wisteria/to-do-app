@@ -5,6 +5,7 @@ import {
   removeTask,
   filterTasks,
   sortTasks,
+  searchTasks,
   countRemaining,
   clearCompleted,
   loadTasks,
@@ -23,6 +24,7 @@ export default function App() {
   const [error, setError] = useState('')
   const [filter, setFilter] = useState('all')
   const [order, setOrder] = useState('newest')
+  const [query, setQuery] = useState('')
 
   useEffect(() => {
     saveTasks(tasks)
@@ -40,7 +42,10 @@ export default function App() {
     }
   }
 
-  const visible = sortTasks(filterTasks(tasks, filter), order)
+  const visible = sortTasks(
+    searchTasks(filterTasks(tasks, filter), query),
+    order,
+  )
 
   return (
     <main className="app">
@@ -60,6 +65,16 @@ export default function App() {
           {error}
         </p>
       )}
+
+      <div className="search">
+        <label htmlFor="search-query">Tìm công việc</label>
+        <input
+          id="search-query"
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
 
       <div className="filters">
         {FILTERS.map((f) => (
@@ -105,6 +120,9 @@ export default function App() {
           </li>
         ))}
       </ul>
+      {query.trim() !== '' && visible.length === 0 && (
+        <p className="empty">Không tìm thấy công việc nào</p>
+      )}
 
       <p className="count">Còn {countRemaining(tasks)} việc</p>
 

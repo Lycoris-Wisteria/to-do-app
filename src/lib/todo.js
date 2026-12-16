@@ -34,6 +34,22 @@ export function filterTasks(tasks, filter) {
   return tasks
 }
 
+// Bỏ dấu tiếng Việt và chữ hoa để "mua sua" tìm được "Mua sữa".
+function normalizeText(text) {
+  return String(text)
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+}
+
+export function searchTasks(tasks, query) {
+  const q = normalizeText(String(query ?? '').trim())
+  if (q === '') return tasks
+  return tasks.filter((t) => normalizeText(t.title).includes(q))
+}
+
 // order: 'newest' | 'oldest'. Việc cũ chưa có createdAt coi như tạo sớm nhất.
 // Hai việc cùng mili-giây thì giữ thứ tự thêm vào (để kết quả luôn ổn định).
 export function sortTasks(tasks, order = 'newest') {
