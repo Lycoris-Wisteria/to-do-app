@@ -105,6 +105,7 @@ button:hover { background: #d0e6f7; transform: translateY(-1px); }
   box-shadow: 0 0 40px 12px rgba(253, 248, 225, 0.35);
 }
 .hills { position: absolute; bottom: 0; left: 0; width: 100%; height: 220px; }
+.pine { position: absolute; transform: translateX(-50%); }
 /* Bông tuyết nằm trên cả khung chính, nhưng không chặn cú bấm chuột */
 .flake {
   position: absolute;
